@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>카메라 고르기와 모두 보기</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+<div class="shell"
+     data-cameras="{{ url_for('cameras.list_cameras') }}"
+     data-remove="{{ url_for('cameras.delete_camera', name='CAMERANAME') }}"
+     data-records="{{ url_for('recordings.list_records') }}"
+     data-record="{{ url_for('recordings.set_record', name='CAMERANAME') }}"
+     data-video="{{ url_for('streams.video', name='CAMERANAME') }}">
+  <header><h1>카메라 한눈에 보기</h1></header>
+  <div class="toolbar panel">
+    <section aria-label="카메라 등록">
+      <form id="add-form">
+      <label class="field" for="name">이름
+        <input id="name" name="name" required maxlength="20" autocomplete="off">
+      </label>
+      <label class="field" for="address">카메라 주소
+        <input id="address" name="address" required autocomplete="off" spellcheck="false" placeholder="보드 192.168.0.23 / 폰 192.168.0.50:8080/video">
+      </label>
+      <button class="primary" type="submit">카메라 등록</button>
+    </form>
+    <p id="message" role="status"></p>
+    </section>
+    <section aria-label="보기 선택">
+      <div class="controls">
+      <label class="field" for="picker">카메라
+        <select id="picker" disabled><option value="">등록된 카메라 없음</option></select>
+      </label>
+      <button id="all" type="button" disabled>모두 보기</button>
+      <button id="remove" type="button" disabled>삭제</button>
+    </div>
+    </section>
+  </div>
+  <main>
+    <div class="title-row">
+      <h2>영상 보기</h2>
+      <span id="count">카메라 0대</span>
+    </div>
+    <div id="stage" aria-label="카메라 영상"></div>
+  </main>
+</div>
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
