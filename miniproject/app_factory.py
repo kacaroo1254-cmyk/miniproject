@@ -3,7 +3,10 @@ from datetime import datetime
 from time import monotonic
 
 from flask import Flask
-
+from miniproject.application.services.event_logging_service import (
+    EventLoggingService,
+    EventLogRepository
+)
 from miniproject.application.ports.detector import Detector
 from miniproject.application.ports.frame_source import FrameSource
 from miniproject.application.ports.log_repository import LogRepository
@@ -32,6 +35,8 @@ def create_app(
     renderer: Renderer | None = None,
     encoder: Encoder | None = None,
     log_repository: LogRepository | None = None,
+    # 신규 이벤트 로그 저장소 의존성 주입
+    event_log_repository: EventLogRepository | None = None,
     clock: Callable[[], float] = monotonic,
     wall_clock: Callable[[], datetime] = datetime.now,
 ) -> Flask:
@@ -70,10 +75,59 @@ def create_app(
 
         log_repository = CsvLogRepository(settings.log_path)
 
+    # ====================================================
+    # 조건별 이벤트 로그 저장소 생성
+    # ====================================================
+
+    # 외부에서 이벤트 로그 저장소가 전달되지 않았다면
+    # 기본 CSV 이벤트 로그 저장소를 생성한다.
+    if event_log_repository is None:
+        from miniproject.infrastructure.persistence.csv_event_log_repository import (
+            CsvEventLogRepository
+        )
+
+        event_log_repository = CsvEventLogRepository(
+            settings.event_log_directory
+        )
+
     registry = CameraRegistry()
     queries = CameraQueryService(registry)
-    logging_service = LoggingService(log_repository, settings.log_seconds, clock, wall_clock)
-    pipeline = FramePipeline(detector, renderer, encoder, logging_service)
+    # ====================================================
+    # 기존 주기적 통계 로그 서비스 생성
+    # ====================================================
+
+    logging_service = LoggingService(
+        log_repository,
+        settings.log_seconds,
+        clock,
+        wall_clock
+    )
+
+    # ====================================================
+    # 신규 조건별 이벤트 로그 서비스 생성
+    # ====================================================
+
+    event_logging_service = EventLoggingService(
+        repository=event_log_repository,
+        target_classes=dict(settings.event_target_classes),
+        stable_seconds=settings.event_stable_seconds,
+        clock=clock,
+        wall_clock=wall_clock
+    )
+
+    # ====================================================
+    # 영상 처리 파이프라인 객체 생성
+    # ====================================================
+
+    # 기존 주기적 로그 서비스와 신규 조건별 이벤트 로그를
+    # 동일한 영상 처리 파이프라인에 주입한다.
+    pipeline = FramePipeline(
+        detector,
+        renderer,
+        encoder,
+        logging_service,
+        event_logging=event_logging_service
+    )
 
     def make_worker(camera: Camera) -> StreamWorker:
         recording = RecordingService(camera, recorder_factory(camera))
