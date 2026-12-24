@@ -1,0 +1,26 @@
+from miniproject.application.services.camera_query_service import CameraQueryService
+from miniproject.application.services.stream_service import StreamService
+from miniproject.domain.models.connection_status import ConnectionStatus
+
+
+class MonitoringService:
+    """등록된 카메라들의 현재 연결 상태를 카메라 ID별로 모읍니다."""
+
+    def __init__(self, queries: CameraQueryService, streams: StreamService) -> None:
+        """카메라 목록과 연결 상태를 조회하는 서비스 객체를 받습니다."""
+        self._queries = queries
+        self._streams = streams
+
+    def connection_statuses(self) -> dict[str, ConnectionStatus]:
+        """카메라 ID를 키로, 현재 연결 상태 객체를 값으로 반환합니다."""
+        statuses = {}
+
+        # 조회를 시작할 때 등록된 카메라 목록을 가져옵니다.
+        for camera in self._queries.snapshot():
+            status = self._streams.connection_status(camera.camera_id)
+
+            # 목록을 가져온 뒤 삭제된 카메라는 조회 결과가 None일 수 있습니다.
+            if status is not None:
+                statuses[camera.camera_id] = status
+
+        return statuses
