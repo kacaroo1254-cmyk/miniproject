@@ -17,4 +17,3 @@ class ConnectionStatus:
     state: ConnectionState
     changed_at: datetime
     reason: str | None = None
-

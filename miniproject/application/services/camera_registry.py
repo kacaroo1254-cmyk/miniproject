@@ -44,4 +44,3 @@ class CameraRegistry:
         with self._lock:
             camera_id = self._ids_by_name.pop(name, None)
             return self._cameras.pop(camera_id) if camera_id is not None else None
-

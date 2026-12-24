@@ -7,4 +7,3 @@ class Detection:
     confidence: float
     bbox: tuple[float, float, float, float]
     class_id: int
-

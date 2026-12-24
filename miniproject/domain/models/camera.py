@@ -11,4 +11,3 @@ class Camera:
     def stream_url(self) -> str:
         suffix = "" if "/" in self.address else "/stream"
         return f"http://{self.address}{suffix}"
-

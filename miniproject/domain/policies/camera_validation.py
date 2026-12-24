@@ -15,4 +15,3 @@ def validate_camera(name: str, address: str) -> str:
     except ValueError:
         pass
     raise ValueError("192.168.0.23 같은 내부(사설) IP 만 등록합니다.")
-

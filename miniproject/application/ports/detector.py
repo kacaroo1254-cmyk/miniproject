@@ -6,4 +6,3 @@ from miniproject.domain.models.frame import Frame
 
 class Detector(Protocol):
     def detect(self, frame: Frame) -> tuple[Detection, ...]: ...
-

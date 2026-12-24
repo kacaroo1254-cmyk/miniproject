@@ -7,4 +7,3 @@ class RecordingInfo:
     camera_name: str
     recording: bool = False
     file: str = ""
-

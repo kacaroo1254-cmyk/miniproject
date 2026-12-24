@@ -14,4 +14,3 @@ class CameraQueryService:
 
     def by_id(self, camera_id: str) -> Camera | None:
         return self._registry.by_id(camera_id)
-

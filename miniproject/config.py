@@ -25,4 +25,3 @@ class Settings:
     @property
     def recording_directory(self) -> Path:
         return self.root / "recordings"
-
