@@ -13,6 +13,7 @@ from miniproject.application.ports.log_repository import LogRepository
 from miniproject.application.ports.recorder import Recorder
 from miniproject.application.services.camera_query_service import CameraQueryService
 from miniproject.application.services.camera_registry import CameraRegistry
+from miniproject.application.services.camera_rename_service import CameraRenameService
 from miniproject.application.services.frame_pipeline import Encoder, FramePipeline, Renderer
 from miniproject.application.services.logging_service import LoggingService
 from miniproject.application.services.recording_service import RecordingService
@@ -20,6 +21,7 @@ from miniproject.application.services.stream_service import StreamService
 from miniproject.application.services.stream_worker import StreamWorker
 from miniproject.config import Settings
 from miniproject.domain.models.camera import Camera
+from miniproject.web.routes.camera_rename import create_camera_rename
 from miniproject.web.routes.cameras import create_cameras
 from miniproject.web.routes.home import home
 from miniproject.web.routes.recordings import create_recordings
@@ -31,7 +33,7 @@ from miniproject.web.monitoring import create_monitoring
 
 def create_app(
     settings: Settings | None = None,
-    *,
+
     source_factory: Callable[[Camera], FrameSource] | None = None,
     recorder_factory: Callable[[Camera], Recorder] | None = None,
     detector: Detector | None = None,
@@ -138,6 +140,7 @@ def create_app(
                             clock=clock, wall_clock=wall_clock)
 
     streams = StreamService(registry, make_worker, wall_clock=wall_clock)
+    rename_service = CameraRenameService(queries, getattr(streams, "rename_camera", None))
     monitoring = MonitoringService(queries, streams)
     playback = PlaybackService(settings.recording_directory)
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static", static_url_path="/static")
@@ -146,6 +149,7 @@ def create_app(
     app.extensions["playback_service"] = playback
     for routes in (home,
                    create_cameras(queries, streams),
+                   create_camera_rename(rename_service),
                    create_recordings(streams),
                    create_streams(streams),
                    create_monitoring(monitoring),
