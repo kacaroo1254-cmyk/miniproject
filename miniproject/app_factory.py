@@ -26,7 +26,8 @@ from miniproject.web.routes.recordings import create_recordings
 from miniproject.web.routes.streams import create_streams
 from miniproject.application.services.playback_service import PlaybackService
 from miniproject.web.routes.playback import create_playback
-
+from miniproject.application.services.monitoring_service import MonitoringService
+from miniproject.web.monitoring import create_monitoring
 
 def create_app(
     settings: Settings | None = None,
@@ -137,6 +138,7 @@ def create_app(
                             clock=clock, wall_clock=wall_clock)
 
     streams = StreamService(registry, make_worker, wall_clock=wall_clock)
+    monitoring = MonitoringService(queries, streams)
     playback = PlaybackService(settings.recording_directory)
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static", static_url_path="/static")
     app.extensions["camera_streams"] = streams
@@ -146,6 +148,7 @@ def create_app(
                    create_cameras(queries, streams),
                    create_recordings(streams),
                    create_streams(streams),
+                   create_monitoring(monitoring),
                    create_playback(playback),
      ):
         app.register_blueprint(routes)
