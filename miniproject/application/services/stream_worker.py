@@ -118,6 +118,14 @@ class StreamWorker:
                     close()
                 except Exception:
                     logging.getLogger(__name__).error("Camera resource cleanup failed (%s)", self.camera.camera_id)
+            # 카메라 worker가 종료되었으므로
+            # 이전 연결에서 관리하던 이벤트 로그 상태를 초기화한다.
+            #
+            # 재연결 시 이전 후보 상태의 시작 시간이 남아서
+            # 잘못된 안정화 판정이 발생하는 것을 방지한다.
+            self._pipeline.reset_event_logging(
+                self.camera.camera_id
+            )
             self.stop()
 
     def watch(self) -> Iterator[bytes]:
