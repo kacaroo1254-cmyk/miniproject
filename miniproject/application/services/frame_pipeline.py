@@ -1,3 +1,4 @@
+
 """
 영상 프레임 처리 파이프라인 모듈.
 
@@ -5,6 +6,14 @@
 주기적 통계 로그, 조건별 이벤트 로그, 영상 렌더링,
 JPEG 인코딩을 순차적으로 수행한다.
 """
+from pathlib import Path
+from os import getenv
+from logging import getLogger
+
+# 탐지 사진 저장 서비스
+from miniproject.application.services.detection_capture_service import (
+    DetectionCaptureService
+)
 
 from collections.abc import Callable
 
@@ -45,7 +54,9 @@ class FramePipeline:
         renderer: Renderer,
         encoder: Encoder,
         logging: LoggingService,
-        event_logging: EventLoggingService | None = None
+        event_logging: EventLoggingService | None = None,
+        *,
+        capture_service: DetectionCaptureService | None = None
     ) -> None:
         """
         영상 처리 파이프라인을 초기화한다.
@@ -82,6 +93,30 @@ class FramePipeline:
 
         # 신규 조건별 이벤트 로그 서비스
         self._event_logging = event_logging
+        # ====================================================
+        # 탐지 사진 저장 서비스 초기화
+        # ====================================================
+
+        # 외부에서 전달받은 사진 저장 서비스
+        self._capture_service = capture_service
+
+        # 사진 저장 기능 활성화 여부 확인
+        # 환경 변수가 설정되지 않으면 기존 영상 처리 기능만 사용한다.
+        capture_directory = getenv("MINIPROJECT_CAPTURE_DIR")
+
+        if self._capture_service is None and capture_directory:
+            try:
+                self._capture_service = DetectionCaptureService(
+                    save_directory=Path(capture_directory),
+                    interval=2.0
+                )
+
+            except OSError as error:
+                # 사진 저장 폴더 생성에 실패해도
+                # 기존 영상 처리 기능을 계속 사용할 수 있도록 한다.
+                getLogger(__name__).warning(
+                    "사진 저장 서비스 초기화 실패: %s", error
+                )
 
     def process(
         self,
@@ -157,10 +192,33 @@ class FramePipeline:
         preview = self._render(frame, detections)
 
         # ====================================================
-        # 6. JPEG 인코딩 및 반환
+        # 6. JPEG 인코딩
         # ====================================================
 
-        return self._encode(preview), last_logged_at
+        jpeg = self._encode(preview)
+
+        # ====================================================
+        # 7. 탐지 사진 저장
+        # ====================================================
+
+        if self._capture_service is not None:
+            try:
+                self._capture_service.capture(
+                    camera,
+                    detections,
+                    jpeg
+                )
+
+            except OSError as error:
+                getLogger(__name__).warning(
+                    "탐지 사진 저장 실패: %s", error
+                )
+
+        # ====================================================
+        # 8. 영상 처리 결과 반환
+        # ====================================================
+
+        return jpeg, last_logged_at
 
     def reset_event_logging(self, camera_id: str) -> None:
         """
@@ -176,3 +234,4 @@ class FramePipeline:
 
         if self._event_logging is not None:
             self._event_logging.reset(camera_id)
+
