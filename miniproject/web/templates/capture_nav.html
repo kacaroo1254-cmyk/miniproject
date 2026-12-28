@@ -1,0 +1,25 @@
+{#
+    탐지 사진 검색 화면 이동 모듈.
+
+    담당 기능:
+        1. 메인 화면에 탐지 사진 검색 버튼을 제공한다.
+        2. 버튼 클릭 시 탐지 사진 검색 페이지로 이동한다.
+
+    연동 파일:
+        multi_rec.html
+
+    기존 메인 화면과 분리하여 관리하고,
+    Jinja include를 통해 연결한다.
+#}
+
+<nav class="capture-nav" aria-label="탐지 사진 메뉴">
+
+    <!-- 탐지 사진 검색 페이지로 이동 -->
+    <a href="{{ url_for('detection_photos.detection_photos_page') }}"
+       class="capture-nav-button">
+
+        탐지 사진 검색
+
+    </a>
+
+</nav>

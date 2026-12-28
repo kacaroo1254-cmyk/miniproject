@@ -25,13 +25,22 @@
      data-options="{{ url_for('detection_photos.search_options') }}"
      data-image="{{ url_for('detection_photos.get_photo', filename='FILENAME.jpg') }}">
 
-    <!-- 1. 페이지 제목 -->
-    <header>
+   <header class="capture-header">
+
+    <div>
         <h1>탐지 사진 검색</h1>
         <p class="capture-description">
             카메라별 탐지 사진과 객체 정보를 조회합니다.
         </p>
-    </header>
+    </div>
+
+    <!-- 메인 카메라 관리 화면으로 이동 -->
+    <a href="{{ url_for('home.dashboard') }}"
+       class="capture-home-button">
+        메인으로 돌아가기
+    </a>
+
+</header>
 
     <!-- 2. 검색 조건 입력 영역 -->
     <section class="panel capture-filter" aria-label="사진 검색 조건">

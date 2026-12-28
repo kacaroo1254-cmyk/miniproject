@@ -1,0 +1,60 @@
+/*
+ * 탐지 사진 검색 메뉴 전용 스타일
+ *
+ * 담당 기능:
+ * 1. 메인 화면의 탐지 사진 검색 버튼 디자인
+ * 2. 마우스 호버 및 키보드 포커스 효과
+ * 3. 기존 프로젝트의 공통 색상 적용
+ *
+ * 연동 파일:
+ * capture_nav.html
+ *
+ * 기존 main.css 및 dashboard.css는 수정하지 않는다.
+ */
+
+
+/* 탐지 사진 검색 메뉴 배치 */
+.capture-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+/* 탐지 사진 검색 페이지 이동 버튼 */
+.capture-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+    padding: 8px 16px;
+
+    background-color: var(--accent, #1b5b52);
+    color: white;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 650;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+
+/* 마우스를 버튼 위에 올렸을 때 */
+.capture-nav-button:hover {
+    background-color: #134740;
+}
+
+
+/* 키보드를 사용하여 버튼을 선택했을 때 */
+.capture-nav-button:focus-visible {
+    outline: 3px solid var(--accent, #1b5b52);
+    outline-offset: 3px;
+}
