@@ -144,7 +144,10 @@ def create_app(
     streams = StreamService(registry, make_worker, wall_clock=wall_clock)
     rename_service = CameraRenameService(queries, streams.rename_camera)
     monitoring = MonitoringService(queries, streams)
+
+    # 녹화 영상 재생 서비스 생성
     playback = PlaybackService(settings.recording_directory)
+
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static", static_url_path="/static")
     app.extensions["camera_streams"] = streams
     app.extensions["camera_queries"] = queries
