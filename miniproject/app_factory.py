@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from datetime import datetime
 from time import monotonic
+from miniproject.capture_setup import register_capture_features
 
 from flask import Flask
 from miniproject.application.services.event_logging_service import (
@@ -152,13 +153,24 @@ def create_app(
     app.extensions["camera_streams"] = streams
     app.extensions["camera_queries"] = queries
     app.extensions["playback_service"] = playback
-    for routes in (home,
-                   create_cameras(queries, streams),
-                   create_camera_rename(rename_service),
-                   create_recordings(streams),
-                   create_streams(streams),
-                   create_monitoring(monitoring),
-                   create_playback(playback),
-     ):
+    for routes in (
+            home,
+            create_cameras(queries, streams),
+            create_recordings(streams),
+            create_streams(streams),
+            create_monitoring(monitoring),
+            create_playback(playback),
+    ):
         app.register_blueprint(routes)
+
+    # ====================================================
+    # 탐지 사진 검색 기능 등록
+    # ====================================================
+
+    register_capture_features(
+        app=app,
+        snapshot_directory=snapshot_directory,
+        photo_csv=photo_csv
+    )
+
     return app
