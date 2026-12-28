@@ -1,12 +1,17 @@
 from flask import Blueprint, Response, jsonify
 
 from miniproject.application.services.camera_query_service import CameraQueryService
+from miniproject.application.services.camera_registry import CameraStorageError
 from miniproject.application.services.stream_service import StreamService
 from miniproject.web.routes.responses import camera_not_found, json_object
 
 
 def create_cameras(queries: CameraQueryService, streams: StreamService) -> Blueprint:
     routes = Blueprint("cameras", __name__)
+
+    @routes.app_errorhandler(CameraStorageError)
+    def storage_error(error: CameraStorageError) -> tuple[Response, int]:
+        return jsonify(error="카메라 정보를 저장할 수 없습니다."), 503
 
     @routes.get("/api/cameras")
     def list_cameras() -> Response:

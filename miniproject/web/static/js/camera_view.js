@@ -25,22 +25,26 @@ export function createCameraView(stage, api, onError) {
       button.type = "button";
       button.className = "rec";
       button.dataset.name = name;
-      button.textContent = "● 녹화";
+      button.textContent = "녹화 상태 확인 중";
+      button.disabled = true;
       button.addEventListener("click", async () => {
         button.disabled = true;
+        button.dataset.saving = "true";
         try {
           const result = await api.record(name, !button.classList.contains("on"));
           updateButton(button, result);
-          await refreshRecords();
         } catch (error) {
           onError(error);
         } finally {
+          delete button.dataset.saving;
           button.disabled = false;
         }
+        refreshRecords().catch(onError);
       });
       card.append(image, caption, button);
       stage.append(card);
     }
+    refreshRecords().catch(onError);
   }
 
   function updateButton(button, info) {
@@ -52,9 +56,13 @@ export function createCameraView(stage, api, onError) {
   }
 
   async function refreshRecords() {
+    const buttons = stage.querySelectorAll(".rec");
     const records = await api.records();
-    for (const button of stage.querySelectorAll(".rec")) {
-      updateButton(button, records[button.dataset.name]);
+    for (const button of buttons) {
+      const info = records[button.dataset.name];
+      if (button.dataset.saving || !info) continue;
+      button.disabled = false;
+      updateButton(button, info);
     }
   }
 

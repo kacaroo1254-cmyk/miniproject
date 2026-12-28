@@ -13,6 +13,7 @@ from miniproject.application.ports.log_repository import LogRepository
 from miniproject.application.ports.recorder import Recorder
 from miniproject.application.services.camera_query_service import CameraQueryService
 from miniproject.application.services.camera_registry import CameraRegistry
+from miniproject.application.services.camera_rename_service import CameraRenameService
 from miniproject.application.services.frame_pipeline import Encoder, FramePipeline, Renderer
 from miniproject.application.services.logging_service import LoggingService
 from miniproject.application.services.recording_service import RecordingService
@@ -20,6 +21,7 @@ from miniproject.application.services.stream_service import StreamService
 from miniproject.application.services.stream_worker import StreamWorker
 from miniproject.config import Settings
 from miniproject.domain.models.camera import Camera
+from miniproject.web.routes.camera_rename import create_camera_rename
 from miniproject.web.routes.cameras import create_cameras
 from miniproject.web.routes.home import home
 from miniproject.web.routes.recordings import create_recordings
@@ -93,7 +95,9 @@ def create_app(
             settings.event_log_directory
         )
 
-    registry = CameraRegistry()
+    from miniproject.infrastructure.persistence.json_camera_repository import JsonCameraRepository
+
+    registry = CameraRegistry(JsonCameraRepository(settings.camera_registry_path))
     queries = CameraQueryService(registry)
     # ====================================================
     # 기존 주기적 통계 로그 서비스 생성
@@ -133,11 +137,12 @@ def create_app(
     )
 
     def make_worker(camera: Camera) -> StreamWorker:
-        recording = RecordingService(camera, recorder_factory(camera))
+        recording = RecordingService(camera, recorder_factory(camera), recorder_factory=recorder_factory)
         return StreamWorker(camera, source_factory(camera), recording, pipeline, settings.idle_seconds,
                             clock=clock, wall_clock=wall_clock)
 
     streams = StreamService(registry, make_worker, wall_clock=wall_clock)
+    rename_service = CameraRenameService(queries, streams.rename_camera)
     monitoring = MonitoringService(queries, streams)
     playback = PlaybackService(settings.recording_directory)
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static", static_url_path="/static")
@@ -146,6 +151,7 @@ def create_app(
     app.extensions["playback_service"] = playback
     for routes in (home,
                    create_cameras(queries, streams),
+                   create_camera_rename(rename_service),
                    create_recordings(streams),
                    create_streams(streams),
                    create_monitoring(monitoring),
