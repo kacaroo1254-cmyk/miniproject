@@ -12,8 +12,9 @@ def create_monitoring(monitoring: MonitoringService) -> Blueprint:
         """카메라 ID별 연결 상태, ISO 8601 형식의 상태 변경 시각, 사유를 JSON으로 반환합니다."""
         result = {}
 
-        for camera_id, status in monitoring.connection_statuses().items():
+        for camera_id,(name,status) in monitoring.connection_statuses().items():
             result[camera_id] = {
+                "name": name,
                 "state": status.state.value,
                 "changed_at": status.changed_at.isoformat(),
                 "reason": status.reason,
