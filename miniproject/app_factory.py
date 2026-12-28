@@ -26,9 +26,6 @@ from miniproject.web.routes.cameras import create_cameras
 from miniproject.web.routes.home import home
 from miniproject.web.routes.recordings import create_recordings
 from miniproject.web.routes.streams import create_streams
-from miniproject.infrastructure.persistence.csv_recording_repository import (
-    CsvRecordingRepository,
-)
 from miniproject.application.services.playback_service import PlaybackService
 from miniproject.web.routes.playback import create_playback
 from miniproject.application.services.monitoring_service import MonitoringService
@@ -148,16 +145,8 @@ def create_app(
     rename_service = CameraRenameService(queries, streams.rename_camera)
     monitoring = MonitoringService(queries, streams)
 
-    # 녹화 이력 CSV 저장소 생성
-    recording_repository = CsvRecordingRepository(
-        settings.recording_directory
-    )
-
     # 녹화 영상 재생 서비스 생성
-    playback = PlaybackService(
-        settings.recording_directory,
-        recording_repository,
-    )
+    playback = PlaybackService(settings.recording_directory)
 
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static", static_url_path="/static")
     app.extensions["camera_streams"] = streams
