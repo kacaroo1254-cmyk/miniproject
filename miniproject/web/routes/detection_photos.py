@@ -17,7 +17,8 @@ from flask import (
     jsonify,
     request,
     send_from_directory,
-    abort
+    abort,
+    render_template
 )
 
 from miniproject.application.services.photo_search_service import (
@@ -44,6 +45,15 @@ def create_detection_photos(
     photos = Blueprint("detection_photos", __name__)
 
     # ====================================================
+    # 0. 탐지 사진 검색 페이지
+    # ====================================================
+
+    @photos.get("/captures")
+    def detection_photos_page():
+        """탐지 사진 검색 HTML 화면을 반환한다."""
+
+        return render_template("detection_photos.html")
+    # ====================================================
     # 1. 조건별 사진 검색 API
     # ====================================================
 
@@ -53,7 +63,8 @@ def create_detection_photos(
 
         # GET 방식으로 전달된 검색 조건 확인
         # 입력값이 없는 경우 빈 문자열을 사용한다.
-        camera = request.args.get("camera", "").strip()
+        # 카메라 고유 식별자를 검색 조건으로 전달받는다.
+        camera_id = request.args.get("camera_id", "").strip()
         label = request.args.get("label", "").strip()
         date = request.args.get("date", "").strip()
         time_from = request.args.get("time_from", "").strip()
@@ -62,7 +73,7 @@ def create_detection_photos(
         try:
             # 검색 조건을 서비스에 전달한다.
             results = search_service.search(
-                camera=camera,
+                camera_id=camera_id,
                 label=label,
                 date=date,
                 time_from=time_from,
