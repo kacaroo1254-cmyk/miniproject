@@ -11,7 +11,7 @@ class MonitoringService:
         self._queries = queries
         self._streams = streams
 
-    def connection_statuses(self) -> dict[str, ConnectionStatus]:
+    def connection_statuses(self) -> dict[str,tuple[str, ConnectionStatus]]:
         """카메라 ID를 키로, 현재 연결 상태 객체를 값으로 반환합니다."""
         statuses = {}
 
@@ -21,6 +21,6 @@ class MonitoringService:
 
             # 목록을 가져온 뒤 삭제된 카메라는 조회 결과가 None일 수 있습니다.
             if status is not None:
-                statuses[camera.camera_id] = status
+                statuses[camera.camera_id] = (camera.name, status)
 
         return statuses

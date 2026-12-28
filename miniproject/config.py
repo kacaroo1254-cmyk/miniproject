@@ -33,6 +33,10 @@ class Settings:
         object.__setattr__(self, "root", self.root.resolve())
 
     @property
+    def camera_registry_path(self) -> Path:
+        return self.root / "data" / "cameras.json"
+
+    @property
     def model_path(self) -> Path:
         return self.root / "yolo26n.pt"
 
