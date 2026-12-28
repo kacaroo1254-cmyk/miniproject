@@ -1,8 +1,8 @@
     /**
-     * 등록된 카메라의 연결 상태를 서버에서 한 번 조회합니다.
+     * 모니터링 API를 한 번 호출해 등록된 카메라의 최신 연결 상태를 조회합니다.
      *
-     * @returns {Promise<Object>} 카메라 ID별 이름, 상태, 변경 시각, 원인
-     * @throws {Error} 서버가 실패 상태 코드를 반환하면 발생합니다.
+     * @returns {Promise<Object>} 카메라 ID를 키로, 이름·상태·변경 시각·원인을 값으로 갖는 응답
+     * @throws {Error} 요청이 실패하거나 서버가 성공 범위 밖의 HTTP 상태를 반환하면 발생합니다.
      */
 export async function fetchCamerasStatuses() {
 
@@ -16,7 +16,7 @@ export async function fetchCamerasStatuses() {
 }
 
     /**
-     * 카메라 한 대의 상태를 화면에 표시할 문구로 바꿉니다.
+     * 카메라 한 대의 상태를 영상 중앙 안내와 카드 하단 상세 정보로 바꿉니다.
      *
      * @param {Object} status API에서 받은 카메라 한 대의 상태
      * @returns {{notice: string, changedAt: string, reason: string}} 중앙 안내, 변경 시각, 원인

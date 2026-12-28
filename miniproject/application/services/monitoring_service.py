@@ -1,3 +1,5 @@
+"""카메라 연결 상태 조회와 수동 재연결 요청을 연결합니다."""
+
 from miniproject.application.services.camera_query_service import CameraQueryService
 from miniproject.application.services.stream_service import StreamService
 from miniproject.domain.models.connection_status import ConnectionStatus
@@ -12,7 +14,7 @@ class MonitoringService:
         self._streams = streams
 
     def connection_statuses(self) -> dict[str,tuple[str, ConnectionStatus]]:
-        """카메라 ID를 키로, 현재 연결 상태 객체를 값으로 반환합니다."""
+        """카메라 ID별로 표시 이름과 현재 연결 상태를 묶어 반환합니다."""
         statuses = {}
 
         # 조회를 시작할 때 등록된 카메라 목록을 가져옵니다.
@@ -24,3 +26,7 @@ class MonitoringService:
                 statuses[camera.camera_id] = (camera.name, status)
 
         return statuses
+
+    def reconnect(self, camera_id: str) -> bool:
+        """카메라 ID로 재연결을 요청하고 스트림 서비스의 접수 결과를 반환합니다."""
+        return self._streams.reconnect(camera_id)
