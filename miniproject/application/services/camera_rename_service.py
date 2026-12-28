@@ -1,11 +1,9 @@
 from collections.abc import Callable
 
 from miniproject.application.services.camera_query_service import CameraQueryService
+from miniproject.application.services.camera_registry import CameraNameConflict as CameraNameConflict
 from miniproject.domain.models.camera import Camera
-
-
-class CameraNameConflict(Exception):
-    """Another registered camera owns the requested name."""
+from miniproject.domain.policies.camera_validation import validate_camera_name
 
 
 class CameraRenameUnavailable(Exception):
@@ -32,8 +30,7 @@ class CameraRenameService:
         CameraNameConflict when another camera already owns the name.
         """
         name = new_name.strip() if isinstance(new_name, str) else ""
-        if not (1 <= len(name) <= 20 and name.isalnum()):
-            raise ValueError("이름은 글자와 숫자만 1~20자입니다.")
+        validate_camera_name(name)
         if self._rename_camera is None:
             if self._queries.by_id(camera_id) is None:
                 return None

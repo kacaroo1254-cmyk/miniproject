@@ -33,7 +33,7 @@ from miniproject.web.monitoring import create_monitoring
 
 def create_app(
     settings: Settings | None = None,
-
+    *,
     source_factory: Callable[[Camera], FrameSource] | None = None,
     recorder_factory: Callable[[Camera], Recorder] | None = None,
     detector: Detector | None = None,
@@ -95,7 +95,9 @@ def create_app(
             settings.event_log_directory
         )
 
-    registry = CameraRegistry()
+    from miniproject.infrastructure.persistence.json_camera_repository import JsonCameraRepository
+
+    registry = CameraRegistry(JsonCameraRepository(settings.camera_registry_path))
     queries = CameraQueryService(registry)
     # ====================================================
     # 기존 주기적 통계 로그 서비스 생성
@@ -135,12 +137,12 @@ def create_app(
     )
 
     def make_worker(camera: Camera) -> StreamWorker:
-        recording = RecordingService(camera, recorder_factory(camera))
+        recording = RecordingService(camera, recorder_factory(camera), recorder_factory=recorder_factory)
         return StreamWorker(camera, source_factory(camera), recording, pipeline, settings.idle_seconds,
                             clock=clock, wall_clock=wall_clock)
 
     streams = StreamService(registry, make_worker, wall_clock=wall_clock)
-    rename_service = CameraRenameService(queries, getattr(streams, "rename_camera", None))
+    rename_service = CameraRenameService(queries, streams.rename_camera)
     monitoring = MonitoringService(queries, streams)
     playback = PlaybackService(settings.recording_directory)
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static", static_url_path="/static")
