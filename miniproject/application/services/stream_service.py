@@ -64,13 +64,26 @@ class StreamService:
                     worker.rename_camera(camera)
             return camera
 
-    def _acquire(self, name: str, recording: bool | None) -> StreamWorker | None:
+    def _acquire(
+            self,
+            name: str | None,
+            recording: bool | None,
+            *,
+            camera_id: str | None = None,
+    ) -> StreamWorker | None:
         while True:
             with self._lock:
-                camera = self._registry.by_name(name)
+                if camera_id is not None:
+                    camera = self._registry.by_id(camera_id)
+                else:
+                    camera = self._registry.by_name(name) if name is not None else None
+
                 if camera is None or self._closed:
                     return None
+
+                name = camera.name
                 previous = self._retired.get(name) or self._workers.get(camera.camera_id)
+
                 if previous is None:
                     worker = self._factory(camera)
                     if recording is not None:
@@ -88,7 +101,11 @@ class StreamService:
                     del self._retired[name]
                 if self._workers.get(camera.camera_id) is previous:
                     # Leave the previous status visible until the replacement starts.
-                    current = self._registry.by_name(name)
+                    current = (
+                        self._registry.by_id(camera_id)
+                        if camera_id is not None
+                        else self._registry.by_name(name)
+                    )
                     if current is not None and current.camera_id == camera.camera_id and not self._closed:
                         worker = self._factory(current)
                         if recording is not None:
@@ -99,6 +116,10 @@ class StreamService:
 
     def open_stream(self, name: str) -> StreamWorker | None:
         return self._acquire(name, None)
+
+    def reconnect(self, camera_id: str) -> bool:
+        """카메라 ID로 수동 재연결을 요청하고 접수 여부를 반환합니다."""
+        return self._acquire(None, None, camera_id=camera_id) is not None
 
     def set_recording(self, name: str, enabled: bool) -> bool | None:
         return enabled if self._acquire(name, enabled) is not None else None
