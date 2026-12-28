@@ -12,5 +12,6 @@ venv/
 
 # Runtime output and downloaded model
 /logs/
+/data/
 /recordings/
 /yolo26n.pt

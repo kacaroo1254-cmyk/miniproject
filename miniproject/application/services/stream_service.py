@@ -18,7 +18,9 @@ class StreamService:
         self._factory = worker_factory
         self._wall_clock = wall_clock
         self._workers: dict[str, StreamWorker] = {}
-        self._registered_at: dict[str, datetime] = {}
+        self._registered_at = {
+            camera.camera_id: self._wall_clock() for camera in registry.snapshot()
+        }
         self._retired: dict[str, StreamWorker] = {}
         self._closed = False
         self._lock = Lock()
@@ -52,6 +54,15 @@ class StreamService:
             if self._retired.get(name) is worker:
                 del self._retired[name]
         return True
+
+    def rename_camera(self, camera_id: str, name: str) -> Camera | None:
+        with self._lock:
+            camera = self._registry.rename(camera_id, name)
+            if camera is not None:
+                worker = self._workers.get(camera_id)
+                if worker is not None and worker.camera.address == camera.address:
+                    worker.rename_camera(camera)
+            return camera
 
     def _acquire(self, name: str, recording: bool | None) -> StreamWorker | None:
         while True:

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>카메라 이름 변경</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header><h1>카메라 이름 변경</h1></header>
+    <section class="panel" aria-label="카메라 이름 변경 양식">
+      {% if cameras %}
+        <form id="camera-rename-form"
+              data-rename-url="{{ url_for('camera_rename.rename_camera', camera_id='CAMERAID') }}">
+          <label class="field" for="camera-rename-id">카메라
+            <select id="camera-rename-id" name="camera_id" required>
+              <option value="">카메라를 고르세요</option>
+              {% for camera in cameras %}
+                <option value="{{ camera.camera_id }}">{{ camera.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field" for="camera-rename-name">새 이름
+            <input id="camera-rename-name" name="name" maxlength="20" autocomplete="off" required
+                   {% if not rename_available %}disabled{% endif %}>
+          </label>
+          <button class="primary" type="submit"{% if not rename_available %} disabled{% endif %}>저장</button>
+        </form>
+        {% if not rename_available %}
+          <p>현재 카메라 이름을 저장할 수 없습니다.</p>
+        {% endif %}
+        <p id="message" role="status"></p>
+      {% else %}
+        <p>등록된 카메라가 없습니다.</p>
+      {% endif %}
+    </section>
+    <p><a href="{{ url_for('home.dashboard') }}">대시보드로 돌아가기</a></p>
+  </main>
+  <script type="module" src="{{ url_for('static', filename='js/camera_rename.js') }}"></script>
+</body>
+</html>

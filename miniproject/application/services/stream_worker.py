@@ -64,6 +64,11 @@ class StreamWorker:
     def record_status(self) -> RecordingInfo:
         return self._recording.status()
 
+    def rename_camera(self, camera: Camera) -> None:
+        with self._condition:
+            self.camera = camera
+            self._recording.rename_camera(camera)
+
     def set_recording(self, enabled: bool) -> bool | None:
         with self._condition:
             if not self._accepting:
@@ -97,10 +102,12 @@ class StreamWorker:
                     with self._condition:
                         self._end(ConnectionState.DISCONNECTED, "read_failed")
                     return
-                if not self.accepting:
-                    return
+                with self._condition:
+                    if not self._accepting:
+                        return
+                    camera = self.camera
                 jpeg, last_logged_at = self._pipeline.process(
-                    self.camera, frame, self._recording, last_logged_at
+                    camera, frame, self._recording, last_logged_at
                 )
                 if jpeg is not None:
                     with self._condition:
