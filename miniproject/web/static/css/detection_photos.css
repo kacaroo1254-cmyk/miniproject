@@ -1,0 +1,387 @@
+
+/* ====================================================
+   탐지 사진 검색 화면 전용 CSS
+
+   담당 기능:
+   1. 검색 조건 영역 디자인
+   2. 검색 결과 및 사진 카드 디자인
+   3. 사진 확대 화면 디자인
+   4. 검색 상태 및 오류 메시지 디자인
+   5. 화면 크기에 따른 반응형 레이아웃
+
+   기존 main.css의 디자인 변수를 재사용한다.
+   ==================================================== */
+
+
+/* ====================================================
+   1. 페이지 기본 구성
+   ==================================================== */
+
+/* 탐지 사진 검색 화면 전체 영역 */
+.capture-shell {
+    min-height: 100vh;
+}
+
+/* 페이지 제목 아래 설명 문구 */
+.capture-description {
+    margin-top: 8px;
+    color: var(--muted);
+}
+
+
+/* ====================================================
+   2. 검색 조건 영역
+   ==================================================== */
+
+/* 검색 조건 패널 */
+.capture-filter {
+    margin-bottom: 28px;
+    padding: 20px;
+}
+
+/* 검색 조건 제목 */
+.capture-filter h2 {
+    margin-bottom: 16px;
+}
+
+/* 검색 조건을 Grid 방식으로 배치한다. */
+#capture-search-form {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+/* 검색 조건 입력 요소 */
+#capture-search-form .field {
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* 입력창 및 선택창 */
+#capture-search-form input,
+#capture-search-form select {
+    width: 100%;
+    font-weight: 400;
+}
+
+/* 초기화 및 검색 버튼 영역 */
+.capture-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+/* 버튼 최소 너비 설정 */
+.capture-actions button {
+    min-width: 100px;
+}
+
+/* 검색 버튼에 마우스를 올렸을 때 */
+.capture-actions .primary:hover:not(:disabled) {
+    filter: brightness(0.9);
+}
+
+/* 초기화 버튼에 마우스를 올렸을 때 */
+#capture-reset:hover:not(:disabled) {
+    background: var(--paper);
+}
+
+
+/* ====================================================
+   3. 검색 결과 영역
+   ==================================================== */
+
+.capture-results {
+    margin-top: 24px;
+}
+
+/* 검색 결과 제목과 개수를 좌우로 배치한다. */
+.capture-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+/* 검색 결과 개수 */
+#capture-count {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* 초기 안내 및 검색 결과 없음 메시지 */
+.capture-empty {
+    padding: 40px 16px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--muted);
+    text-align: center;
+}
+
+
+/* ====================================================
+   4. 탐지 사진 목록 및 카드
+   JavaScript에서 동적으로 생성할 요소의 스타일
+   ==================================================== */
+
+/* 화면 너비에 따라 사진 카드 개수를 조절한다. */
+.capture-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, 280px), 1fr)
+    );
+    gap: 20px;
+}
+
+/* 개별 탐지 사진 카드 */
+.capture-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: box-shadow 0.2s ease;
+}
+
+/* 사진 카드에 마우스를 올렸을 때 */
+.capture-card:hover {
+    box-shadow: 0 4px 14px rgba(23, 40, 59, 0.12);
+}
+
+/* 탐지 사진 표시 영역 */
+.capture-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: #17283b;
+}
+
+/* 사진 정보 영역 */
+.capture-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+    padding: 16px;
+}
+
+/* 카메라 이름 */
+.capture-camera-name {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* 사진 탐지 시각 */
+.capture-time {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* 탐지 객체 정보 목록 */
+.capture-objects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* 개별 탐지 객체 및 개수 */
+.capture-object {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #e4efeb;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+/* 사진 상세 보기 버튼 */
+.capture-view-button {
+    width: 100%;
+    margin-top: auto;
+}
+
+/* 상세 보기 버튼에 마우스를 올렸을 때 */
+.capture-view-button:hover:not(:disabled) {
+    background: var(--paper);
+}
+
+
+/* ====================================================
+   5. 검색 상태 및 오류 메시지
+   ==================================================== */
+
+/* 검색 진행 상태 메시지 */
+.capture-shell #message {
+    margin-top: 12px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* 메시지가 없는 경우 영역을 차지하지 않는다. */
+.capture-shell #message:empty {
+    margin: 0;
+}
+
+/* 오류 메시지 */
+.capture-shell #message.is-error {
+    padding: 10px 12px;
+    border: 1px solid #f1b5b5;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b42318;
+}
+
+/* 정상 처리 메시지 */
+.capture-shell #message.is-success {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #e4efeb;
+    color: var(--accent);
+}
+
+/* 검색 진행 중 결과 영역 */
+.capture-grid[aria-busy="true"] {
+    opacity: 0.6;
+}
+
+/* hidden 속성이 적용된 요소는 화면에 표시하지 않는다. */
+.capture-shell [hidden] {
+    display: none !important;
+}
+
+
+/* ====================================================
+   6. 사진 확대 보기 화면
+   ==================================================== */
+
+/* 사진 상세 보기 팝업 */
+.capture-dialog {
+    width: min(900px, calc(100% - 32px));
+    max-height: 90vh;
+    max-height: 90dvh;
+    padding: 20px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+}
+
+/* 팝업이 열렸을 때 배경을 어둡게 표시한다. */
+.capture-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+}
+
+/* 팝업 제목 및 닫기 버튼 */
+.capture-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+/* 확대된 탐지 사진 */
+.capture-preview {
+    display: block;
+    width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #17283b;
+}
+
+/* 확대 사진 상세 정보 */
+.capture-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    overflow-wrap: anywhere;
+}
+
+
+/* ====================================================
+   7. 반응형 레이아웃
+   화면 크기에 따라 검색 조건의 배치를 변경한다.
+   ==================================================== */
+
+/* 태블릿 및 작은 데스크톱 화면 */
+@media (max-width: 1024px) {
+
+    #capture-search-form {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+
+/* 작은 태블릿 화면 */
+@media (max-width: 768px) {
+
+    #capture-search-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .capture-grid {
+        gap: 14px;
+    }
+
+}
+
+
+/* 모바일 화면 */
+@media (max-width: 480px) {
+
+    .capture-filter {
+        padding: 14px;
+    }
+
+    #capture-search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .capture-actions {
+        justify-content: stretch;
+    }
+
+    .capture-actions button {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .capture-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .capture-dialog {
+        padding: 12px;
+    }
+
+    .capture-dialog-header h2 {
+        font-size: 16px;
+    }
+
+}
