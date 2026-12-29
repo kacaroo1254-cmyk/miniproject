@@ -1,0 +1,157 @@
+
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>탐지 사진 검색 | SafeVision</title>
+
+    <!-- 기존 프로젝트 공통 CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+
+    <!-- 탐지 사진 검색 전용 CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/detection_photos.css') }}">
+</head>
+
+<body>
+
+<!-- 검색 API 주소를 JavaScript에서 사용할 수 있도록 저장 -->
+<div class="shell capture-shell"
+     id="capture-app"
+     data-search="{{ url_for('detection_photos.search_photos') }}"
+     data-options="{{ url_for('detection_photos.search_options') }}"
+     data-image="{{ url_for('detection_photos.get_photo', filename='FILENAME.jpg') }}">
+
+   <header class="capture-header">
+
+    <div>
+        <h1>탐지 사진 검색</h1>
+        <p class="capture-description">
+            카메라별 탐지 사진과 객체 정보를 조회합니다.
+        </p>
+    </div>
+
+    <!-- 메인 카메라 관리 화면으로 이동 -->
+    <a href="{{ url_for('home.dashboard') }}"
+       class="capture-home-button">
+        메인으로 돌아가기
+    </a>
+
+</header>
+
+    <!-- 2. 검색 조건 입력 영역 -->
+    <section class="panel capture-filter" aria-label="사진 검색 조건">
+
+        <h2>검색 조건</h2>
+
+        <form id="capture-search-form">
+
+            <!-- 카메라 선택 -->
+            <label class="field" for="camera-id">
+                카메라
+                <select id="camera-id" name="camera_id">
+                    <option value="">전체 카메라</option>
+                </select>
+            </label>
+
+            <!-- 탐지 객체 선택 -->
+            <label class="field" for="label">
+                탐지 객체
+                <select id="label" name="label">
+                    <option value="">전체 객체</option>
+                </select>
+            </label>
+
+            <!-- 탐지 날짜 선택 -->
+            <label class="field" for="date">
+                탐지 날짜
+                <input type="date" id="date" name="date">
+            </label>
+
+            <!-- 검색 시작 시간 -->
+            <label class="field" for="time-from">
+                시작 시간
+                <input type="time" id="time-from" name="time_from">
+            </label>
+
+            <!-- 검색 종료 시간 -->
+            <label class="field" for="time-to">
+                종료 시간
+                <input type="time" id="time-to" name="time_to">
+            </label>
+
+            <!-- 검색 및 초기화 버튼 -->
+            <div class="capture-actions">
+                <button type="reset" id="capture-reset">
+                    초기화
+                </button>
+
+                <button type="submit" class="primary" id="capture-search">
+                    사진 검색
+                </button>
+            </div>
+
+        </form>
+
+        <!-- 검색 진행 상태 및 오류 메시지 -->
+        <p id="message" role="status" aria-live="polite"></p>
+
+    </section>
+
+    <!-- 3. 검색 결과 영역 -->
+    <main class="capture-results">
+
+        <!-- 검색 결과 제목 및 개수 -->
+        <div class="capture-title-row">
+            <h2>탐지 사진 목록</h2>
+            <span id="capture-count">검색 결과 0건</span>
+        </div>
+
+        <!-- 검색된 사진이 없는 경우 표시 -->
+        <p id="capture-empty" class="capture-empty">
+            검색 조건을 선택하고 사진 검색 버튼을 눌러 주세요.
+        </p>
+
+        <!-- JavaScript에서 검색된 사진 카드를 생성하는 영역 -->
+        <div id="capture-grid"
+             class="capture-grid"
+             aria-label="탐지 사진 목록">
+        </div>
+
+    </main>
+
+    <!-- 4. 사진 확대 보기 영역 -->
+    <dialog id="capture-dialog"
+            class="capture-dialog"
+            aria-labelledby="capture-dialog-title">
+
+        <div class="capture-dialog-header">
+            <h2 id="capture-dialog-title">탐지 사진 상세 보기</h2>
+
+            <button type="button" id="capture-dialog-close">
+                닫기
+            </button>
+        </div>
+
+        <!-- 선택한 탐지 사진 표시 -->
+        <img id="capture-preview"
+             class="capture-preview"
+             alt="선택한 탐지 사진">
+
+        <!-- 선택한 사진의 상세 정보 표시 -->
+        <div id="capture-detail" class="capture-detail"></div>
+
+    </dialog>
+
+</div>
+
+<!-- 탐지 사진 검색 전용 JavaScript -->
+<script type="module"
+        src="{{ url_for('static', filename='js/detection_photos.js') }}">
+</script>
+
+</body>
+</html>
