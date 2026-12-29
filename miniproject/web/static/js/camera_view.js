@@ -65,6 +65,7 @@ export function createCameraView(stage, api, onError) {
 
        reconnectButton.addEventListener("click", async () => {
          reconnectButton.disabled = true;
+         reconnectButton.textContent = "재연결 요청중..."
          try {
            let cameraId = card.dataset.cameraId;
 
@@ -87,7 +88,9 @@ export function createCameraView(stage, api, onError) {
            const videoUrl = new URL(api.video(name), window.location.href);
            videoUrl.searchParams.set("_refresh", Date.now().toString());
            image.src = videoUrl.href;
+           reconnectButton.textContent = "재연결 요청 접수됨"
          } catch (error) {
+           reconnectButton.textContent = "다시 연결"
            onError(error);
          } finally {
            reconnectButton.disabled = false;
