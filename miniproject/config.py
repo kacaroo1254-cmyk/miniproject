@@ -49,6 +49,14 @@ class Settings:
         return self.root / "recordings"
 
     @property
+    def snapshot_directory(self) -> Path:
+        return self.root / "logs" / "snapshots"
+
+    @property
+    def photo_csv_path(self) -> Path:
+        return self.root / "logs" / "detection_photos.csv"
+
+    @property
     def event_log_directory(self) -> Path:
         """
         조건별 이벤트 로그 저장 디렉터리를 반환한다.
