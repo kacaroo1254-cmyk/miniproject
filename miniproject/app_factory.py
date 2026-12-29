@@ -1,5 +1,7 @@
 from collections.abc import Callable
 from datetime import datetime
+from os import getenv
+from pathlib import Path
 from time import monotonic
 from miniproject.capture_setup import register_capture_features
 
@@ -15,6 +17,9 @@ from miniproject.application.ports.recorder import Recorder
 from miniproject.application.services.camera_query_service import CameraQueryService
 from miniproject.application.services.camera_registry import CameraRegistry
 from miniproject.application.services.camera_rename_service import CameraRenameService
+from miniproject.application.services.detection_capture_service import (
+    DetectionCaptureService
+)
 from miniproject.application.services.frame_pipeline import Encoder, FramePipeline, Renderer
 from miniproject.application.services.logging_service import LoggingService
 from miniproject.application.services.recording_service import RecordingService
@@ -123,6 +128,26 @@ def create_app(
         wall_clock=wall_clock
     )
 
+    # 탐지 사진 저장 경로 설정
+    capture_directory = getenv("MINIPROJECT_CAPTURE_DIR")
+    snapshot_directory = (
+        Path(capture_directory)
+        if capture_directory
+        else settings.snapshot_directory
+    )
+    photo_csv = (
+        snapshot_directory.parent / "detection_photos.csv"
+        if capture_directory
+        else settings.photo_csv_path
+    )
+
+    # 탐지 사진 저장 서비스 생성
+    capture_service = DetectionCaptureService(
+        save_directory=snapshot_directory,
+        interval=2.0,
+        csv_path=photo_csv
+    )
+
     # ====================================================
     # 영상 처리 파이프라인 객체 생성
     # ====================================================
@@ -134,7 +159,8 @@ def create_app(
         renderer,
         encoder,
         logging_service,
-        event_logging=event_logging_service
+        event_logging=event_logging_service,
+        capture_service=capture_service
     )
 
     def make_worker(camera: Camera) -> StreamWorker:
@@ -156,6 +182,7 @@ def create_app(
     for routes in (
             home,
             create_cameras(queries, streams),
+            create_camera_rename(rename_service),
             create_recordings(streams),
             create_streams(streams),
             create_monitoring(monitoring),
