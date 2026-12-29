@@ -1,4 +1,4 @@
-import { getMonitoringMessage } from "./monitoring.js";
+import { getMonitoringMessage, requestCameraReconnect } from "./monitoring.js";
 
 export function createCameraView(stage, api, onError) {
   function show(names) {
@@ -58,7 +58,23 @@ export function createCameraView(stage, api, onError) {
         }
         refreshRecords().catch(onError);
       });
-      card.append(videoArea, caption, statusDetails, button);
+       const reconnectButton = document.createElement("button");
+       reconnectButton.type = "button";
+       reconnectButton.className = "camera-reconnect";
+       reconnectButton.textContent = "다시연결";
+       reconnectButton.hidden = true;
+
+       reconnectButton.addEventListener("click", async () => {
+         reconnectButton.disabled = true;
+         try  {
+           await requestCameraReconnect(card.dataset.cameraId);
+         } catch (error) {
+           onError(error);
+         } finally {
+           reconnectButton.disabled = false;
+         }
+       });
+      card.append(videoArea, caption, statusDetails, button, reconnectButton);
       stage.append(card);
     }
     refreshRecords().catch(onError);
@@ -82,7 +98,7 @@ export function createCameraView(stage, api, onError) {
       updateButton(button, info);
     }
   }
-  
+
      /**
      * 조회한 카메라 상태를 각 카드의 영상 안내와 하단 상세 문구에 반영합니다.
      * 카드에 ID가 없으면 이름으로 찾아 저장하고, 이후에는 ID로 상태를 조회합니다.
@@ -100,6 +116,8 @@ export function createCameraView(stage, api, onError) {
         const status = statuses[cameraId];
         const notice = card.querySelector(".camera-status-notice");
         const details = card.querySelector(".camera-status-details");
+  const reconnectButton = card.querySelector(".camera-reconnect");
+        reconnectButton.hidden = status?.state !== "disconnected";
 
         if (!status) {
           notice.hidden = true;
