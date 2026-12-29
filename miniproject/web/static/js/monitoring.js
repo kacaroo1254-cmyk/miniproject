@@ -23,36 +23,59 @@ export async function fetchCamerasStatuses() {
      */
 export function getMonitoringMessage(status) {
 
-    if (status.state === "idle")
+        if (status.state === "idle")
+            return {
+                notice: "영상 대기중",
+                changedAt: "",
+                reason: "",
+            };
+
+
+        if (status.state !== "disconnected") {
+            return {
+                notice: "",
+                changedAt: "",
+                reason: "",
+            };
+        }
+
+        let notice = "카메라 영상을 표시할수 없습니다.";
+        let reason = "실패 원인을 확인할수 없습니다.";
+
+        if (status.reason === "open_failed") {
+            notice = "카메라 영상을 열 수 없습니다.";
+            reason = "영상 스트림을 열지 못했습니다.";
+        } else if (status.reason === "read_failed") {
+            notice = "카메라 영상수신이 중단됐습니다.";
+            reason = "영상 프레임을 읽지 못했습니다.";
+        }
+
         return {
-            notice: "영상 대기중",
-            changedAt: "",
-            reason: "",
+            notice,
+            changedAt: status.changed_at ?? "",
+            reason,
         };
+    }
+/**
+ * 카메라 ID로 수동 재연결을 한 번 요청합니다.
+ *
+ * @param {string} cameraId 재연결할 카메라의 ID
+ * @returns {Promise<{accepted: boolean}>} 재연결 요청 접수 결과
+ */
+export async function requestCameraReconnect(cameraId) {
+    const response = await fetch(
+        `/api/monitoring/cameras/${encodeURIComponent(cameraId)}/reconnect`,
+        { method: "POST" }
+    );
+
+    if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(
+            result?.error ?? `재연결 요청에 실패했습니다. (HTTP ${response.status})`
+        );
+    }
+
+    return response.json();
+  }
 
 
-if (status.state !== "disconnected") {
-    return {
-        notice: "",
-        changedAt: "",
-        reason: "",
-    };
-}
-
-let notice = "카메라 영상을 표시할수 없습니다.";
-let reason = "실패 원인을 확인할수 없습니다.";
-
-if (status.reason === "open_failed") {
-    notice = "카메라 영상을 열 수 없습니다.";
-    reason = "영상 스트림을 열지 못했습니다.";
-} else if (status.reason === "read_failed"){
-    notice = "카메라 영상수신이 중단됐습니다.";
-    reason = "영상 프레임을 읽지 못했습니다.";
-}
-
-    return {
-        notice,
-        changedAt: status.changed_at ?? "",
-        reason,
-    };
-}
