@@ -3,7 +3,7 @@
 
 담당 기능:
     1. 저장된 탐지 사진 정보를 조회한다.
-    2. 카메라 이름 및 객체 종류로 검색한다.
+    2. 카메라 고유 식별자(camera_id) 및 객체 종류로 검색한다.
     3. 날짜 및 시간 범위로 검색한다.
     4. 존재하지 않는 사진을 검색 결과에서 제외한다.
     5. 동일 사진의 중복 출력을 방지한다.
@@ -39,7 +39,7 @@ class PhotoSearchService:
 
     def search(
         self,
-        camera: str = "",
+        camera_id: str = "",
         label: str = "",
         date: str = "",
         time_from: str = "",
@@ -49,7 +49,7 @@ class PhotoSearchService:
         입력된 조건에 해당하는 탐지 사진을 검색한다.
 
         Args:
-            camera: 카메라 이름
+            camera_id: 카메라 고유 식별자
             label: 탐지 객체 종류
             date: 검색 날짜(YYYY-MM-DD)
             time_from: 시작 시간(HH:MM)
@@ -99,8 +99,10 @@ class PhotoSearchService:
                 object_label = row["종류"]
                 count = int(row["개수"])
 
+                # 사진 저장 당시의 카메라 이름
                 camera_name = row["카메라"]
-                camera_id = row["카메라ID"]
+                # CSV에 저장된 카메라 고유 식별자
+                saved_camera_id = row["카메라ID"]
 
             except (KeyError, TypeError, ValueError):
                 # 기록이 누락되거나 잘못된 데이터는 제외한다.
@@ -117,8 +119,9 @@ class PhotoSearchService:
             ):
                 continue
 
-            # 4. 카메라 이름 검색
-            if camera and camera_name != camera:
+            # 4. 카메라 고유 식별자 검색
+            # 검색 조건으로 전달된 ID와 CSV에 저장된 ID를 비교한다.
+            if camera_id and saved_camera_id != camera_id:
                 continue
 
             # 5. 날짜 검색
@@ -147,8 +150,8 @@ class PhotoSearchService:
                 found[filename] = {
                     "사진": filename,
                     "시각": row["시각"],
-                    "카메라ID": camera_id,
-                    "카메라": camera_name,
+                    "camera_id": saved_camera_id,
+                    "name": camera_name,
                     "탐지정보": {}
                 }
 
@@ -178,18 +181,20 @@ class PhotoSearchService:
         탐지 사진 검색에 사용할 옵션 목록을 반환한다.
 
         Returns:
-            cameras: 저장 기록에 존재하는 카메라 이름 목록
+            cameras: 카메라 고유 식별자 및 이름 목록
             labels: 저장 기록에 존재하는 객체 종류 목록
 
-        동일한 카메라 이름 및 객체 종류는 중복 제거하며,
+        동일한 카메라 ID 및 객체 종류는 중복 제거하며,
         실제 사진이 존재하는 기록만 대상으로 한다.
+        동일한 카메라 ID는 가장 최근 사진 기록의 이름을 사용한다.
         """
 
         # CSV에 저장된 전체 사진 정보 조회
         rows = self._repository.read_rows()
 
-        # set은 중복된 값을 허용하지 않는 자료형이다.
-        cameras = set()
+        # 카메라 ID를 Key로 사용하여 중복 카메라를 관리한다.
+        cameras = {}
+        # 객체 종류의 중복을 제거한다.
         labels = set()
 
         for row in rows:
@@ -212,19 +217,49 @@ class PhotoSearchService:
             if not photo_path.is_file():
                 continue
 
-            # 카메라 이름과 객체 종류 추출
-            camera = row.get("카메라")
+            # 카메라 고유 식별자와 저장 당시 이름 추출
+            camera_id = row.get("카메라ID")
+            camera_name = row.get("카메라")
+            captured_at = row.get("시각", "")
             label = row.get("종류")
 
-            # 유효한 값만 목록에 추가한다.
-            if camera:
-                cameras.add(camera)
+            # 유효한 카메라 정보만 저장한다.
+            if camera_id and camera_name and captured_at:
 
+                # 동일한 카메라 ID의 기록이 없거나
+                # 기존 기록보다 최근에 저장된 사진인 경우 갱신한다.
+                if (
+                        camera_id not in cameras
+                        or captured_at > cameras[camera_id]["captured_at"]
+                ):
+                    cameras[camera_id] = {
+                        "camera_id": camera_id,
+                        "name": camera_name,
+                        "captured_at": captured_at
+                    }
+
+            # 탐지 객체 종류의 중복을 제거한다.
             if label:
                 labels.add(label)
 
-        # 정렬하여 JSON으로 변환 가능한 리스트 형태로 반환
+        # 카메라 ID와 이름만 API 응답에 포함한다.
+        camera_options = [
+            {
+                "camera_id": camera["camera_id"],
+                "name": camera["name"]
+            }
+            for camera in cameras.values()
+        ]
+
+        # 카메라 이름을 기준으로 정렬한다.
+        camera_options.sort(
+            key=lambda camera: (
+                camera["name"],
+                camera["camera_id"]
+            )
+        )
+
         return {
-            "cameras": sorted(cameras),
+            "cameras": camera_options,
             "labels": sorted(labels)
         }
