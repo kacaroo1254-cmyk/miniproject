@@ -1,3 +1,13 @@
+export const cameraStatusEvents = new EventTarget();
+
+const noticesByState = new Map([
+    ["registered", "카메라 등록됨"],
+    ["connecting", "카메라 연결 중"],
+    ["connected", "카메라 연결됨"],
+    ["idle", "영상 대기 중"],
+    ["stopped", "카메라 연결 중지됨"],
+]);
+
     /**
      * 모니터링 API를 한 번 호출해 등록된 카메라의 최신 연결 상태를 조회합니다.
      *
@@ -5,35 +15,28 @@
      * @throws {Error} 요청이 실패하거나 서버가 성공 범위 밖의 HTTP 상태를 반환하면 발생합니다.
      */
 export async function fetchCamerasStatuses() {
-
     const response = await fetch("/api/monitoring/cameras");
 
     if (!response.ok) {
         throw new Error(`카메라 상태를 불러오지 못했습니다.(HTTP ${response.status})`);
     }
 
-    return response.json();
+    const statuses = await response.json();
+    cameraStatusEvents.dispatchEvent(new CustomEvent("updated", { detail: statuses }));
+    return statuses;
 }
 
     /**
-     * 카메라 한 대의 상태를 영상 중앙 안내와 카드 하단 상세 정보로 바꿉니다.
+     * 카메라 한 대의 상태를 영상 카드의 안내와 상세 정보로 바꿉니다.
      *
      * @param {Object} status API에서 받은 카메라 한 대의 상태
-     * @returns {{notice: string, changedAt: string, reason: string}} 중앙 안내, 변경 시각, 원인
+     * @returns {{notice: string, changedAt: string, reason: string}} 영상 카드 안내, 변경 시각, 원인
      */
 export function getMonitoringMessage(status) {
 
-        if (status.state === "idle")
-            return {
-                notice: "영상 대기중",
-                changedAt: "",
-                reason: "",
-            };
-
-
         if (status.state !== "disconnected") {
             return {
-                notice: "",
+                notice: noticesByState.get(status.state) ?? "카메라 상태를 확인할 수 없습니다.",
                 changedAt: "",
                 reason: "",
             };

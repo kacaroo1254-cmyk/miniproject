@@ -1,4 +1,4 @@
-import { getMonitoringMessage, requestCameraReconnect } from "./monitoring.js";
+import { cameraStatusEvents, fetchCamerasStatuses, getMonitoringMessage, requestCameraReconnect } from "./monitoring.js";
 
 export function createCameraView(stage, api, onError) {
   function show(names) {
@@ -62,12 +62,31 @@ export function createCameraView(stage, api, onError) {
        reconnectButton.type = "button";
        reconnectButton.className = "camera-reconnect";
        reconnectButton.textContent = "다시연결";
-       reconnectButton.hidden = true;
 
        reconnectButton.addEventListener("click", async () => {
          reconnectButton.disabled = true;
-         try  {
-           await requestCameraReconnect(card.dataset.cameraId);
+         try {
+           let cameraId = card.dataset.cameraId;
+
+           if (!cameraId) {
+             const statuses = await fetchCamerasStatuses();
+             const camera = Object.entries(statuses).find(
+               ([, status]) => status.name === card.dataset.cameraName
+             );
+
+             if (!camera) {
+               throw new Error("카메라 ID를 찾을 수 없습니다.");
+             }
+
+             cameraId = camera[0];
+             card.dataset.cameraId = cameraId;
+           }
+
+           await requestCameraReconnect(cameraId);
+
+           const videoUrl = new URL(api.video(name), window.location.href);
+           videoUrl.searchParams.set("_refresh", Date.now().toString());
+           image.src = videoUrl.href;
          } catch (error) {
            onError(error);
          } finally {
@@ -116,8 +135,6 @@ export function createCameraView(stage, api, onError) {
         const status = statuses[cameraId];
         const notice = card.querySelector(".camera-status-notice");
         const details = card.querySelector(".camera-status-details");
-  const reconnectButton = card.querySelector(".camera-reconnect");
-        reconnectButton.hidden = status?.state !== "disconnected";
 
         if (!status) {
           notice.hidden = true;
@@ -137,6 +154,10 @@ export function createCameraView(stage, api, onError) {
         details.hidden = !details.textContent;
       }
     }
+
+    cameraStatusEvents.addEventListener("updated", (event) => {
+      applyMonitoringStatuses(event.detail);
+    });
 
     return {show, refreshRecords, applyMonitoringStatuses};
 }
