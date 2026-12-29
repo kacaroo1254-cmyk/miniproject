@@ -35,13 +35,15 @@ class DetectionCaptureService:
     """객체 탐지 결과를 기반으로 사진 저장을 담당하는 클래스."""
 
     def __init__(self, save_directory: Path,
-                 interval: float = 2.0) -> None:
+                 interval: float = 2.0,
+                 csv_path: Path | None = None) -> None:
         """
         사진 저장 서비스 초기화.
 
         Args:
             save_directory: 사진이 저장될 폴더 경로
             interval: 카메라별 최소 사진 저장 간격(초)
+            csv_path: 탐지 사진 메타데이터 CSV 경로
         """
 
         self._save_directory = save_directory  # 사진 저장 경로
@@ -65,7 +67,8 @@ class DetectionCaptureService:
         # 탐지 사진 정보를 기록할 전용 CSV 저장소 생성
         # 기존 로그 파일과 분리하여 관리한다.
         self._photo_repository = PhotoRepository(
-            self._save_directory.parent / "detection_photos.csv"
+            csv_path if csv_path is not None
+            else self._save_directory.parent / "detection_photos.csv"
         )
 
     def capture(self, camera: Camera,
