@@ -6,6 +6,7 @@
   <title>카메라 고르기와 모두 보기</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/capture_nav.css') }}">
 </head>
 <body>
 <div class="shell"
@@ -15,6 +16,7 @@
      data-record="{{ url_for('recordings.set_record', name='CAMERANAME') }}"
      data-video="{{ url_for('streams.video', name='CAMERANAME') }}">
   <header><h1>카메라 한눈에 보기</h1></header>
+  {% include 'capture_nav.html' %}
   <div class="toolbar panel">
     <section aria-label="카메라 등록">
       <form id="add-form">

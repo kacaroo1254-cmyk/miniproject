@@ -12,17 +12,8 @@ import os
 from pathlib import Path
 from miniproject.app_factory import create_app
 
-from miniproject.infrastructure.persistence.photo_repository import (
-    PhotoRepository
-)
-
-from miniproject.application.services.photo_search_service import (
-    PhotoSearchService
-)
-
-from miniproject.web.routes.detection_photos import (
-    create_detection_photos
-)
+# 탐지 사진 기능 조립 모듈
+from miniproject.capture_setup import register_capture_features
 
 
 # ====================================================
@@ -51,29 +42,16 @@ app = create_app()
 
 
 # ====================================================
-# 4. 사진 저장소 및 검색 서비스 생성
+# 4. 탐지 사진 검색 기능 등록
 # ====================================================
 
-photo_repository = PhotoRepository(PHOTO_CSV)
-
-photo_search_service = PhotoSearchService(
-    repository=photo_repository,
-    snapshot_directory=SNAPSHOT_DIR
+# 별도의 조립 모듈을 사용하여 사진 저장소,
+# 검색 서비스 및 Blueprint를 Flask 앱에 연결한다.
+register_capture_features(
+    app=app,
+    snapshot_directory=SNAPSHOT_DIR,
+    photo_csv=PHOTO_CSV
 )
-
-
-# ====================================================
-# 5. 사진 검색 전용 Blueprint 등록
-# ====================================================
-
-app.register_blueprint(
-    create_detection_photos(
-        search_service=photo_search_service,
-        snapshot_directory=SNAPSHOT_DIR
-    )
-)
-
-
 # ====================================================
 # 6. Flask 서버 실행
 # ====================================================
