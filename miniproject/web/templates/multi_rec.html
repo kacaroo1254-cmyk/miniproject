@@ -7,6 +7,25 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/capture_nav.css') }}">
+  <style>
+    .camera-rename-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 8px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      font-weight: 650;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .camera-rename-link:hover {
+      background: #134740;
+    }
+  </style>
 </head>
 <body>
 <div class="shell"
@@ -36,7 +55,7 @@
         <select id="picker" disabled><option value="">등록된 카메라 없음</option></select>
       </label>
       <button id="all" type="button" disabled>모두 보기</button>
-      <a href="{{ url_for('camera_rename.page') }}">이름 변경</a>
+      <a class="camera-rename-link" href="{{ url_for('camera_rename.page') }}">이름 변경</a>
       <button id="remove" type="button" disabled>삭제</button>
     </div>
     </section>
@@ -47,6 +66,7 @@
       <span id="count">카메라 0대</span>
     </div>
     <div id="stage" aria-label="카메라 영상"></div>
+    <button id="refresh-monitoring" type="button">카메라 상태 확인</button>
   </main>
 </div>
   <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
