@@ -1,10 +1,282 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 영상 관제 시스템 | 녹화 영상 재생</title>
+
+    <style>
+        :root {
+            --background: #0f172a;
+            --panel: #1e293b;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: "Malgun Gothic", sans-serif;
+        }
+
+        /* 상단 헤더 */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            background: #111c30;
+            border-bottom: 1px solid var(--border);
+            gap: 16px;
+        }
+
+        .brand {
+            color: #60a5fa;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .back-button {
+            padding: 11px 18px;
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .back-button:hover {
+            background: var(--accent);
+        }
+
+        /* 전체 화면 구성 */
+        .container {
+            max-width: 1600px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 27px;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* 공통 패널 */
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .panel h2 {
+            margin: 0 0 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 17px;
+        }
+
+        /* 녹화 영상 목록 */
+        #recording-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 650px;
+            overflow-y: auto;
+            color: var(--muted);
+        }
+
+        #recording-list button {
+            width: 100%;
+            padding: 16px;
+            background: #111c30;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.8;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+            transition: 0.2s;
+        }
+
+        #recording-list button:hover {
+            background: #263e60;
+            border-color: var(--accent);
+        }
+
+        #recording-list button:focus {
+            background: #263e60;
+            border-color: var(--accent);
+            outline: 1px solid var(--accent);
+        }
+
+        .recording-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 8px;
+        }
+
+        #recording-list .delete-recording {
+            padding: 8px 12px;
+            color: #fca5a5;
+        }
+
+        #recording-list button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        /* 영상 재생 영역 */
+        #video-player {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #020617;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .video-info {
+            margin-top: 20px;
+            padding: 16px;
+            background: #111c30;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .info-label {
+            color: #60a5fa;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        #selected-recording {
+            color: var(--text);
+            font-size: 14px;
+            margin-bottom: 0;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 30px;
+            letter-spacing: 1px;
+        }
+
+        /* 작은 화면 대응 */
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            #recording-list {
+                max-height: 300px;
+            }
+        }
+    </style>
 </head>
+
 <body>
+
+    <!-- 상단 관제 시스템 헤더 -->
+    <header>
+        <div>
+            <div class="brand">AI VIDEO CONTROL</div>
+            <div class="subtitle">AI 영상 관제 시스템</div>
+        </div>
+
+        <a class="back-button"
+           href="{{ url_for('home.dashboard') }}">
+            ← 관제 화면
+        </a>
+    </header>
+
+    <div class="container">
+
+        <h1>녹화 영상 재생</h1>
+        <p class="description">
+            저장된 카메라 영상을 조회하고 재생할 수 있습니다.
+        </p>
+
+        <main>
+
+            <!-- 녹화 영상 목록 -->
+            <section class="panel">
+                <h2>녹화 영상 목록</h2>
+
+                <div id="recording-list">
+                    영상을 불러오는 중입니다.
+                </div>
+            </section>
+
+            <!-- 영상 재생 영역 -->
+            <section class="panel">
+                <h2>영상 플레이어</h2>
+
+                <video id="video-player"
+                       controls
+                       preload="metadata">
+                    브라우저가 동영상 재생을 지원하지 않습니다.
+                </video>
+
+                <div class="video-info">
+                    <span class="info-label">
+                        RECORDING INFORMATION
+                    </span>
+
+                    <p id="selected-recording">
+                        재생할 영상을 선택해주세요.
+                    </p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <footer>
+        AI VIDEO CONTROL SYSTEM | RECORDING PLAYBACK
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/playback.js') }}"></script>
 
 </body>
 </html>

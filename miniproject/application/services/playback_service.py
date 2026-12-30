@@ -1,52 +1,45 @@
-import re
-from datetime import datetime
+
 from pathlib import Path
+from datetime import datetime
 
 
 class PlaybackService:
-    """Manage saved recording files for playback."""
+    """녹화 폴더에서 MP4 목록과 재생 경로를 관리한다."""
 
     def __init__(self, directory: Path) -> None:
         self._directory = directory.resolve()
 
-    def list_recordings(self) -> list[dict]:
-        """Return saved MP4 recording information."""
+    def list_recordings(self) -> list[dict[str, str]]:
+        """녹화 폴더의 MP4 파일 목록을 조회한다."""
+
         if not self._directory.is_dir():
             return []
 
         recordings = []
 
-        for path in self._directory.glob("*.mp4"):
-            if not path.is_file():
+        for path in self._directory.iterdir():
+            if not path.is_file() or path.suffix.lower() != ".mp4":
                 continue
 
-            stat = path.stat()
-
-            # Extract camera name from the filename
-            match = re.fullmatch(
-                r"(.+)_\d{6}(?:_\d+)?",
-                path.stem
+            modified_at = datetime.fromtimestamp(
+                path.stat().st_mtime
             )
 
-            camera_name = match.group(1) if match else "알 수 없음"
-
             recordings.append({
-                "file": path.name,
-                "camera_name": camera_name,
-                "recorded_at": datetime.fromtimestamp(
-                    stat.st_mtime
-                ).isoformat(timespec="seconds"),
-                "size_bytes": stat.st_size,
+                "recording_id": path.name,
+                "camera_name": path.stem,
+                "started_at": modified_at.strftime("%Y-%m-%d %H:%M:%S"),
             })
 
         return sorted(
             recordings,
-            key=lambda item: item["recorded_at"],
-            reverse=True
+            key=lambda item: item["started_at"],
+            reverse=True,
         )
 
     def get_recording(self, file_name: str) -> Path | None:
-        """Return a safe path to an existing MP4 file."""
+        """파일명을 확인하고 안전한 영상 경로를 반환한다."""
+
         if not file_name or Path(file_name).name != file_name:
             return None
 
@@ -55,10 +48,12 @@ class PlaybackService:
 
         path = (self._directory / file_name).resolve()
 
-        if path.parent != self._directory:
-            return None
-
-        if not path.is_file():
+        if path.parent != self._directory or not path.is_file():
             return None
 
         return path
+
+    def delete_recording(self, file_name: str) -> None:
+        if self.get_recording(file_name) is None:
+            raise FileNotFoundError(file_name)
+        (self._directory / file_name).unlink()
