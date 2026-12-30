@@ -60,11 +60,16 @@ def create_app(
             return OpenCVFrameSource(camera.stream_url, settings.open_timeout_ms, settings.read_timeout_ms)
 
     if recorder_factory is None:
+        from miniproject.infrastructure.recording.converting_recorder import ConvertingRecorder
         from miniproject.infrastructure.recording.opencv_recorder import OpenCVRecorder
+        from miniproject.infrastructure.recording.video_converter import VideoConverter
+
+        converter = VideoConverter()
 
         def recorder_factory(camera: Camera) -> Recorder:
-            return OpenCVRecorder(settings.recording_directory, camera.name, settings.recording_fps,
-                                  clock=clock, wall_clock=wall_clock)
+            recorder = OpenCVRecorder(settings.recording_directory, camera.name, settings.recording_fps,
+                                      clock=clock, wall_clock=wall_clock)
+            return ConvertingRecorder(recorder, converter, settings.recording_directory)
 
     if detector is None:
         from miniproject.infrastructure.detection.yolo_detector import YoloDetector
@@ -186,7 +191,7 @@ def create_app(
             create_recordings(streams),
             create_streams(streams),
             create_monitoring(monitoring),
-            create_playback(playback),
+            create_playback(playback, streams),
     ):
         app.register_blueprint(routes)
 
